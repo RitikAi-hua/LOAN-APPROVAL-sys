@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loan Approval Predictor</title>
+    <style>
+         .head{
+            color:grey
+         }
+         #loanForm{
+                background-color: rgb(190, 176, 176);
+         }
+         .head{
+            border-radius: 7px;
+            border:2px solid black;
+            border-left:#155724 2px;
+            background-color: grey;
+            color:whitesmoke;
+            box-shadow:red;ch
+         }
+        body { max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ccc; font-family: Arial, sans-serif; }
+        input, select { width: 100%; margin: 5px 0; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; width: 100%; }
+        button:hover { background: #0056b3; }
+        #result { padding: 15px; margin: 20px 0; border-radius: 5px; font-weight: bold; display: none; }
+        .approved { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .rejected { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        h1 { text-align: center; color: #333; }
+        label { font-weight: bold; margin-top: 10px; display: block; }
+    </style>
+</head>
+<body>
+    <h1 class="head">Loan Approval Predictor</h1>
+    <p>Fill the form and predict loan approval using the ML model at <code>http://localhost:8080/predict</code></p>
+    <form id="loanForm">
+        <label>Applicant Income</label>
+        <input type="number" id="Applicant_Income" step="1000" name="Applicant_Income" value="50000">
+
+        <label>Coapplicant Income</label>
+        <input type="number" id="Coapplicant_Income" step="1000" name="Coapplicant_Income" value="20000">
+
+        <label>Employment Status</label>
+        <select id="Employment_Status" name="Employment_Status">
+    <option value="Salaried">Salaried</option>
+    <option value="Self-employed">Self-employed</option>
+    <option value="Contract">Contract</option>
+    <option value="Unemployed">Unemployed</option>
+</select>
+
+        <label>Age</label>
+        <input type="number" id="Age" name="Age" value="35">
+
+        <label>Marital Status</label>
+        <select id="Marital_Status" name="Marital_Status">
+            <option>Married</option>
+            <option>Single</option>
+        </select>
+
+        <label>Dependents</label>
+        <input type="number" id="Dependents" name="Dependents" value="2">
+
+        <label>Credit Score</label>
+        <input type="number" id="Credit_Score" step="50" name="Credit_Score" value="700">
+
+        <label>Existing Loans</label>
+        <input type="number" id="Existing_Loans" name="Existing_Loans" value="0">
+
+        <label>DTI Ratio (%)</label>
+        <input type="number" step="0.01" id="DTI_Ratio" name="DTI_Ratio" value="0.20">
+
+        <label>Savings</label>
+        <input type="number" id="Savings"  step="1000" name="Savings" value="50000">
+
+        <label>Collateral Value</label>
+        <input type="number" id="Collateral_Value" step="1000" name="Collateral_Value" value="300000">
+
+        <label>Loan Amount</label>
+        <input type="number" id="Loan_Amount" step="1000" name="Loan_Amount" value="200000">
+
+        <label>Loan Term (months)</label>
+        <input type="number" id="Loan_Term" name="Loan_Term" value="36">
+
+        <label>Loan Purpose</label>
+       <select id="Loan_Purpose" name="Loan_Purpose">
+    <option value="Home">Home</option>
+    <option value="Business">Business</option>
+    <option value="Education">Education</option>
+    <option value="Personal">Personal</option>
+    <option value="Car">Car</option>
+</select>
+
+        <label>Property Area</label>
+        <select id="Property_Area" name="Property_Area">
+            <option>Urban</option>
+            <option>Rural</option>
+            <option>Semiurban</option>
+        </select>
+
+        <label>Education Level</label>
+        <select id="Education_Level" name="Education_Level">
+    <option value="Graduate">Graduate</option>
+    <option value="Not Graduate">Not Graduate</option>
+</select>
+
+        <label>Gender</label>
+        <select id="Gender" name="Gender">
+            <option>Male</option>
+            <option>Female</option>
+        </select>
+
+        <label>Employer Category</label>
+        <select id="Employer_Category" name="Employer_Category">
+    <option value="Private">Private</option>
+    <option value="Government">Government</option>
+    <option value="Business">Business</option>
+    <option value="MNC">MNC</option>
+    <option value="Unemployed">Unemployed</option>
+</select>
+
+        <button type="submit">Predict Loan Approval</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        const form = document.getElementById("loanForm");
+        const resultEl = document.getElementById("result");
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const button = form.querySelector("button");
+            button.disabled = true;
+            button.innerText = "Predicting...";
+
+            const formData = {
+                Applicant_Income: Number(document.getElementById("Applicant_Income").value),
+                Coapplicant_Income: Number(document.getElementById("Coapplicant_Income").value),
+                Employment_Status: document.getElementById("Employment_Status").value,
+                Age: Number(document.getElementById("Age").value),
+                Marital_Status: document.getElementById("Marital_Status").value,
+                Dependents: Number(document.getElementById("Dependents").value),
+                Credit_Score: Number(document.getElementById("Credit_Score").value),
+                Existing_Loans: Number(document.getElementById("Existing_Loans").value),
+                DTI_Ratio: Number(document.getElementById("DTI_Ratio").value),
+                Savings: Number(document.getElementById("Savings").value),
+                Collateral_Value: Number(document.getElementById("Collateral_Value").value),
+                Loan_Amount: Number(document.getElementById("Loan_Amount").value),
+                Loan_Term: Number(document.getElementById("Loan_Term").value),
+                Loan_Purpose: document.getElementById("Loan_Purpose").value,
+                Property_Area: document.getElementById("Property_Area").value,
+                Education_Level: document.getElementById("Education_Level").value,
+                Gender: document.getElementById("Gender").value,
+                Employer_Category: document.getElementById("Employer_Category").value
+            };
+
+            try {
+                const response = await fetch("http://127.0.0.1:8080/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Prediction failed");
+                }
+
+                resultEl.style.display = "block";
+                resultEl.className = data.prediction === "Approved" ? "approved" : "rejected";
+                resultEl.innerHTML = `
+                    <h2>${data.prediction}</h2>
+                    <p>Approved: ${data.approved_probability}%</p>
+                    <p>Rejected: ${data.rejected_probability}%</p>
+                `;
+            } catch (error) {
+                resultEl.style.display = "block";
+                resultEl.className = "rejected";
+                resultEl.innerHTML = `
+                    <h3>Error</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+
+            button.disabled = false;
+            button.innerText = "Predict Loan Approval";
+        });
+    </script>
+</body>
+</html>
